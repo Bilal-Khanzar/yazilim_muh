@@ -1,82 +1,24 @@
+import React from "react";
 import {
   BarChart,
   Bar,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  CartesianGrid
-} from "recharts";
-
-function TopMerchantsBar({ data }) {
-  if (!data || data.length === 0) {
-    return (
-      <p className="text-xs text-slate-400">
-        No clear top merchants yet. Upload more transactions to see this view.
-      </p>
-    );
-  }
-
-  return (
-    <div className="h-64">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 32 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.25)" />
-          <XAxis
-            dataKey="description"
-            tick={{ fontSize: 10, fill: "#94a3b8" }}
-            tickMargin={6}
-            interval={0}
-            angle={-35}
-            textAnchor="end"
-          />
-          <YAxis
-            tick={{ fontSize: 10, fill: "#94a3b8" }}
-            tickFormatter={(value) =>
-              new Intl.NumberFormat("en-US", {
-                notation: "compact",
-                maximumFractionDigits: 1
-              }).format(value)
-            }
-          />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "rgb(15 23 42)",
-              borderRadius: "0.75rem",
-              border: "1px solid rgba(148, 163, 184, 0.4)",
-              fontSize: "0.75rem"
-            }}
-            formatter={(value) =>
-              new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-                maximumFractionDigits: 0
-              }).format(value)
-            }
-          />
-          <Bar dataKey="value" fill="#6366f1" radius={[6, 6, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-export default TopMerchantsBar;
-
-/**
- * TopMerchantsBar — Horizontal bar chart of top spending merchants.
- * Uses Recharts BarChart.
- */
-
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  Cell,
 } from "recharts";
 
 const formatCurrency = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+  new Intl.NumberFormat("en-US", { 
+    style: "currency", 
+    currency: "USD", 
+    maximumFractionDigits: 0 
+  }).format(n);
 
 const BAR_COLORS = [
-  "#3b82f6","#6366f1","#8b5cf6","#a855f7","#ec4899","#f43f5e","#f59e0b","#10b981",
+  "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7", "#ec4899", "#f43f5e", "#f59e0b", "#10b981",
 ];
 
 const CustomTooltip = ({ active, payload }) => {
@@ -92,10 +34,21 @@ const CustomTooltip = ({ active, payload }) => {
 };
 
 export default function TopMerchantsBar({ data }) {
-  const chartData = data.top_merchants.slice(0, 8).map((m) => ({
+  // Veri kontrolü ve map işlemi (Senin projenin veri yapısı: top_merchants)
+  const chartData = data?.top_merchants?.slice(0, 8).map((m) => ({
     merchant: m.merchant.length > 18 ? m.merchant.slice(0, 18) + "…" : m.merchant,
     amount: m.amount,
-  }));
+  })) || [];
+
+  if (chartData.length === 0) {
+    return (
+      <div className="glass-card-light p-6 h-64 flex items-center justify-center">
+        <p className="text-slate-500 text-sm italic">
+          No clear top merchants yet. Upload more transactions to see this view.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="glass-card-light p-6 flex flex-col gap-4">
@@ -103,28 +56,34 @@ export default function TopMerchantsBar({ data }) {
         <h3 className="text-slate-800 font-bold text-lg">Top Spending Merchants</h3>
         <p className="text-slate-500 text-sm">Where you spend the most</p>
       </div>
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={chartData} layout="vertical" margin={{ left: 16, right: 24, top: 5, bottom: 5 }}>
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-          <XAxis
-            type="number"
-            tick={{ fontSize: 11, fill: "#64748b" }}
-            tickFormatter={(v) => `$${v}`}
-          />
-          <YAxis
-            type="category"
-            dataKey="merchant"
-            tick={{ fontSize: 11, fill: "#475569" }}
-            width={110}
-          />
-          <Tooltip content={<CustomTooltip />} />
-          <Bar dataKey="amount" radius={[0, 6, 6, 0]}>
-            {chartData.map((_, index) => (
-              <Cell key={index} fill={BAR_COLORS[index % BAR_COLORS.length]} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+      <div className="h-[300px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart 
+            data={chartData} 
+            layout="vertical" 
+            margin={{ left: 16, right: 24, top: 5, bottom: 5 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+            <XAxis
+              type="number"
+              tick={{ fontSize: 11, fill: "#64748b" }}
+              tickFormatter={(v) => `$${v}`}
+            />
+            <YAxis
+              type="category"
+              dataKey="merchant"
+              tick={{ fontSize: 11, fill: "#475569" }}
+              width={110}
+            />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(59, 130, 246, 0.1)' }} />
+            <Bar dataKey="amount" radius={[0, 6, 6, 0]} barSize={20}>
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={BAR_COLORS[index % BAR_COLORS.length]} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

@@ -1,80 +1,18 @@
-function formatCurrency(value) {
-  if (value == null) return "-";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
+import React from 'react';
+
+// Para birimi formatlayıcı
+const formatCurrency = (n) => {
+  if (n == null) return "$0";
+  return new Intl.NumberFormat("en-US", { 
+    style: "currency", 
     currency: "USD",
-    maximumFractionDigits: 0
-  }).format(value);
-}
+    maximumFractionDigits: 0 
+  }).format(n);
+};
 
-function SummaryCards({ summary }) {
-  const cards = [
-    {
-      label: "Total income",
-      value: formatCurrency(summary.total_income),
-      accent: "from-emerald-400/90 to-emerald-500/50"
-    },
-    {
-      label: "Total expenses",
-      value: formatCurrency(summary.total_expenses),
-      accent: "from-rose-400/90 to-rose-500/50"
-    },
-    {
-      label: "Net balance",
-      value: formatCurrency(summary.net_balance),
-      accent:
-        summary.net_balance >= 0
-          ? "from-sky-400/90 to-sky-500/50"
-          : "from-amber-400/90 to-amber-500/50"
-    },
-    {
-      label: "Top category",
-      value: summary.largest_category || "–",
-      accent: "from-violet-400/90 to-violet-500/50"
-    },
-    {
-      label: "Transactions",
-      value: summary.num_transactions?.toLocaleString() ?? "–",
-      accent: "from-cyan-400/90 to-cyan-500/50"
-    }
-  ];
-
-  return (
-    <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-      {cards.map((card) => (
-        <div
-          key={card.label}
-          className="glass-card-soft p-4 flex flex-col gap-2 group overflow-hidden relative"
-        >
-          <div
-            className={`absolute inset-0 opacity-40 bg-gradient-to-br ${card.accent} pointer-events-none`}
-          />
-          <div className="relative z-10">
-            <p className="text-[11px] uppercase tracking-[0.15em] text-slate-300/80">
-              {card.label}
-            </p>
-            <p className="mt-1 text-base md:text-lg font-semibold text-white group-hover:translate-y-[-1px] transition-transform">
-              {card.value}
-            </p>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-export default SummaryCards;
-
-/**
- * SummaryCards — Top row stat cards on the dashboard.
- * Shows: Total Income, Total Expenses, Net Balance, Largest Category, Transaction Count.
- */
-
-const formatCurrency = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
-
+// Senin özel Card bileşenin
 const Card = ({ icon, label, value, color, subLabel }) => (
-  <div className={`glass-card p-5 flex flex-col gap-3 hover:scale-[1.02] transition-transform duration-200`}>
+  <div className={`glass-card p-5 flex flex-col gap-3 hover:scale-[1.02] transition-transform duration-200 border border-white/5 shadow-lg`}>
     <div className="flex items-center gap-3">
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${color}`}>
         {icon}
@@ -87,11 +25,19 @@ const Card = ({ icon, label, value, color, subLabel }) => (
 );
 
 export default function SummaryCards({ data }) {
-  const { total_income, total_expenses, net_balance, largest_category, transaction_count } = data;
+  // Veri gelene kadar boş kalmaması için varsayılan değerler
+  const { 
+    total_income = 0, 
+    total_expenses = 0, 
+    net_balance = 0, 
+    largest_category = "N/A", 
+    transaction_count = 0 
+  } = data || {};
+
   const isPositive = net_balance >= 0;
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
       <Card
         icon="💰"
         label="Total Income"
